@@ -79,20 +79,33 @@ function httpRequest(options, body = null) {
 }
 
 // ─── AIRTABLE ─────────────────────────────────────────────────
-async function airtableGet(table, formula) {
-  // IMPORTANTE: sin maxRecords=1 — necesitamos TODOS los proveedores que
-  // cumplan la condición para poder elegir uno al azar entre ellos. Con
-  // maxRecords=1, Airtable siempre devolvía el mismo (el más antiguo en
-  // la tabla), dejando sin leads a cualquier proveedor registrado después.
-  const path = `/v0/${AIRTABLE_BASE_ID}/${encodeURIComponent(table)}` +
-    `?filterByFormula=${encodeURIComponent(formula)}`;
-  const res = await httpRequest({
-    hostname: 'api.airtable.com',
-    path,
-    method: 'GET',
-    headers: { 'Authorization': `Bearer ${AIRTABLE_TOKEN}` },
-  });
-  return res.body;
+async function airtableGet(table, formula, fields = []) {
+  // IMPORTANTE: sin maxRecords=1 — necesitamos TODOS los registros que
+  // cumplan la condición (proveedores candidatos o leads recientes) para
+  // repartir de forma justa. Con maxRecords=1, Airtable siempre devolvía el
+  // mismo (el más antiguo en la tabla), dejando sin leads a cualquier
+  // proveedor registrado después. Airtable devuelve máx. 100 por página,
+  // así que seguimos el cursor "offset" hasta traerlos todos.
+  const records = [];
+  let offset = '';
+  do {
+    let path = `/v0/${AIRTABLE_BASE_ID}/${encodeURIComponent(table)}` +
+      `?filterByFormula=${encodeURIComponent(formula)}`;
+    fields.forEach((f) => { path += `&fields%5B%5D=${encodeURIComponent(f)}`; });
+    if (offset) path += `&offset=${encodeURIComponent(offset)}`;
+    const res = await httpRequest({
+      hostname: 'api.airtable.com',
+      path,
+      method: 'GET',
+      headers: { 'Authorization': `Bearer ${AIRTABLE_TOKEN}` },
+    });
+    if (res.status >= 400 || !res.body || res.body.error) {
+      return res.body && res.body.error ? res.body : { records, error: { message: `HTTP ${res.status}` } };
+    }
+    records.push(...(res.body.records || []));
+    offset = res.body.offset || '';
+  } while (offset);
+  return { records };
 }
 
 async function airtableCreate(table, fields) {
@@ -177,6 +190,34 @@ function parseFormName(formName, explicitData) {
 }
 
 // ─── FIND PROVIDER IN AIRTABLE ───────────────────────────────
+// Ventana (en días) para contar los leads ya asignados a cada proveedor.
+const FAIRNESS_WINDOW_DAYS = 30;
+
+// Elige al proveedor con MENOS leads recibidos en la ventana. Si varios
+// empatan (por ejemplo, todos en 0), elige uno al azar entre ellos.
+// Resultado: reparto equitativo y, a la vez, aleatorio dentro de cada empate.
+function pickProvider(candidates, leadCounts) {
+  const countOf = (p) => leadCounts[p.fields.name] || 0;
+  const min = Math.min(...candidates.map(countOf));
+  const tied = candidates.filter((p) => countOf(p) === min);
+  return tied[Math.floor(Math.random() * tied.length)];
+}
+
+async function recentLeadCounts() {
+  const formula = `AND(
+    {status}="sent",
+    IS_AFTER(CREATED_TIME(), DATEADD(NOW(), -${FAIRNESS_WINDOW_DAYS}, 'days'))
+  )`;
+  const result = await airtableGet('leads', formula, ['provider_name']);
+  if (result.error) throw new Error(result.error.message || 'error al leer leads');
+  const counts = {};
+  for (const r of result.records) {
+    const name = r.fields.provider_name;
+    if (name) counts[name] = (counts[name] || 0) + 1;
+  }
+  return counts;
+}
+
 async function findProvider(service, commune) {
   const communeName = COMMUNE_NAMES[commune] || commune;
   // Formula: TODOS los proveedores activos que cubren ese servicio y esa comuna
@@ -187,13 +228,18 @@ async function findProvider(service, commune) {
   )`;
   const result = await airtableGet('providers', formula);
   if (!result.records || result.records.length === 0) return null;
+  if (result.records.length === 1) return result.records[0];
 
-  // Reparto justo: si hay varios proveedores que cumplen, elegimos uno al
-  // azar en cada solicitud. Con volumen suficiente de leads, esto tiende
-  // a un reparto parejo entre todos — a diferencia de tomar siempre el
-  // primero, que le daría el 100% de los leads solo al más antiguo.
-  const idx = Math.floor(Math.random() * result.records.length);
-  return result.records[idx];
+  // Reparto justo: gana quien menos leads recibió en los últimos
+  // FAIRNESS_WINDOW_DAYS días; los empates se resuelven al azar.
+  // Si no se pueden leer los leads, se cae a azar puro (nunca bloquea el envío).
+  let counts = {};
+  try {
+    counts = await recentLeadCounts();
+  } catch (err) {
+    console.warn('[submit-lead] No se pudo leer el historial de leads; reparto aleatorio simple:', err.message);
+  }
+  return pickProvider(result.records, counts);
 }
 
 // ─── LOG LEAD ────────────────────────────────────────────────
@@ -424,3 +470,7 @@ exports.handler = async (event) => {
     };
   }
 };
+
+// Expuesto solo para pruebas locales (Netlify usa únicamente exports.handler)
+exports._pickProvider = pickProvider;
+exports._findProvider = findProvider;
