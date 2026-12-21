@@ -52,3 +52,9 @@
   from = "/blog"
   to = "/blog/"
   status = 301
+
+# Versión antigua del artículo (URL con tilde) -> URL limpia
+[[redirects]]
+  from = "/blog/que-es-termomagnético/"
+  to = "/blog/que-es-termomagnetico/"
+  status = 301
