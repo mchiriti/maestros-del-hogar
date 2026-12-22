@@ -309,9 +309,9 @@ function tplUser(nombre, service, commune) {
     <h1 style="color:#fff;font-size:19px;margin:0;font-weight:700">${emoji} ${svcName} en ${communeName}</h1>
   </div>
   <div style="padding:28px 32px">
-    <p style="color:#374151;font-size:15px;margin:0 0 18px">Hola <strong>${nombre}</strong>, recibimos tu solicitud y ya estamos buscando el técnico disponible más cercano a tu dirección.</p>
+    <p style="color:#374151;font-size:15px;margin:0 0 18px">Hola <strong>${nombre}</strong>, recibimos tu solicitud y la estamos enviando a un técnico de tu zona.</p>
     <div style="background:#F0FDF4;border-radius:8px;padding:16px;border-left:4px solid #22C55E;margin-bottom:22px">
-      <p style="margin:0;font-size:14px;color:#166534;line-height:1.6">✓ Tu solicitud fue enviada al ${svcName.toLowerCase()} disponible en ${communeName}. Te contactarán a la brevedad para confirmar la visita y darte el presupuesto.</p>
+      <p style="margin:0;font-size:14px;color:#166534;line-height:1.6">✓ Tu solicitud fue enviada a un ${svcName.toLowerCase()} de ${communeName}. Te contactarán para confirmar la visita y darte el presupuesto.</p>
     </div>
     <p style="font-size:14px;font-weight:600;color:#374151;margin-bottom:10px">Mientras esperas:</p>
     <ul style="font-size:14px;color:#6B7280;padding-left:20px;margin:0 0 22px;line-height:1.9">
