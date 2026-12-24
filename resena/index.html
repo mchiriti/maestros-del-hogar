@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cuéntanos cómo te fue — Maestros del Hogar</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="shortcut icon" href="/favicon.ico">
+<link rel="stylesheet" href="/css/styles.css?v=2">
+</head>
+<body class="page-solid-header"><header class="site-header" id="site-header">
+  <div class="header-inner">
+    <a href="/" class="logo">Maestros del <span>Hogar</span></a>
+    <nav aria-label="Navegación principal">
+      <ul class="nav-links">
+        <li><a href="/gasfiter/">Gasfiter</a></li>
+        <li><a href="/electricista/">Electricista</a></li>
+        <li><a href="/cerrajero/">Cerrajero</a></li>
+        <li><a href="/proveedores/" class="nav-cta">Soy proveedor</a></li>
+      </ul>
+    </nav>
+    <button class="hamburger" id="hamburger" aria-label="Abrir menú" aria-expanded="false"><span></span><span></span><span></span></button>
+  </div>
+</header>
+<div class="mobile-menu" id="mobile-menu" aria-hidden="true">
+  <a href="/gasfiter/">Gasfiter</a><a href="/electricista/">Electricista</a>
+  <a href="/cerrajero/">Cerrajero</a><a href="/blog/">Blog</a><a href="/proveedores/" class="mob-cta">Soy proveedor →</a>
+</div>
+<main style="padding-top:88px"><div style="max-width:560px;margin:0 auto;padding:48px 24px 64px">
+<div id="state-loading" style="color:var(--text-lt)">Cargando…</div>
+<div id="state-invalid" hidden><h1 style="font-size:24px;font-weight:800;margin-bottom:10px">Link no válido</h1><p style="color:var(--text-md)">Este link no existe o está incompleto. Revisa que lo hayas copiado completo desde el email.</p></div>
+<div id="state-closed" hidden><h1 style="font-size:24px;font-weight:800;margin-bottom:10px">Gracias, ya recibimos tu respuesta</h1><p style="color:var(--text-md)">Este link ya fue usado. Si quieres corregir algo, escríbenos a <a href="mailto:contacto@maestrosdelhogar.cl">contacto@maestrosdelhogar.cl</a>.</p></div>
+<div id="state-done" hidden><h1 style="font-size:24px;font-weight:800;margin-bottom:10px">¡Gracias!</h1><p id="done-msg" style="color:var(--text-md);line-height:1.7"></p></div>
+<form id="review-form" hidden novalidate>
+  <h1 style="font-size:clamp(22px,4vw,28px);font-weight:800;letter-spacing:-.4px;margin-bottom:6px">¿Cómo te fue con <span id="prov-name"></span>?</h1>
+  <p id="svc-line" style="color:var(--text-lt);font-size:14px;margin-bottom:24px"></p>
+  <fieldset style="border:0;padding:0;margin:0 0 22px"><legend style="font-weight:700;margin-bottom:10px">¿Se realizó el trabajo?</legend>
+    <label style="display:block;padding:8px 0"><input type="radio" name="job_done" value="si"> Sí, el trabajo se realizó</label>
+    <label style="display:block;padding:8px 0"><input type="radio" name="job_done" value="aun_no"> Aún no, o está en curso</label>
+    <label style="display:block;padding:8px 0"><input type="radio" name="job_done" value="no"> No lo contraté con este técnico</label>
+  </fieldset>
+  <div id="rate-block" hidden>
+    <fieldset style="border:0;padding:0;margin:0 0 22px"><legend style="font-weight:700;margin-bottom:10px">Tu puntuación</legend>
+      <div id="stars" role="radiogroup" aria-label="Puntuación de 1 a 5" style="display:flex;gap:6px;font-size:34px;line-height:1">
+        <button type="button" data-v="1" aria-label="1 estrella" style="background:none;border:0;cursor:pointer;color:#D1D5DB;padding:0">★</button>
+        <button type="button" data-v="2" aria-label="2 estrellas" style="background:none;border:0;cursor:pointer;color:#D1D5DB;padding:0">★</button>
+        <button type="button" data-v="3" aria-label="3 estrellas" style="background:none;border:0;cursor:pointer;color:#D1D5DB;padding:0">★</button>
+        <button type="button" data-v="4" aria-label="4 estrellas" style="background:none;border:0;cursor:pointer;color:#D1D5DB;padding:0">★</button>
+        <button type="button" data-v="5" aria-label="5 estrellas" style="background:none;border:0;cursor:pointer;color:#D1D5DB;padding:0">★</button>
+      </div>
+    </fieldset>
+    <div class="form-row"><label for="comment">Tu opinión (opcional)</label>
+      <textarea id="comment" maxlength="800" placeholder="Qué trabajo se hizo, si fue puntual, si el precio fue el acordado…" style="min-height:110px"></textarea></div>
+    <p style="font-size:12.5px;color:var(--text-lt);line-height:1.6;margin:8px 0 18px">Publicaremos tu nombre de pila y la inicial de tu apellido, tu puntuación y tu comentario, después de revisarlos. Nunca publicamos tu teléfono ni tu email.</p>
+  </div>
+  <div style="position:absolute;left:-9999px" aria-hidden="true"><label>No llenar <input type="text" id="website" tabindex="-1" autocomplete="off"></label></div>
+  <p id="form-error" role="alert" style="color:#B91C1C;font-size:14px;margin-bottom:12px" hidden></p>
+  <button type="submit" class="btn-primary" id="submit-btn">Enviar</button>
+</form>
+</div></main>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a href="/" class="f-logo">Maestros del <span>Hogar</span></a>
+        <p>Directorio de técnicos del hogar en Santiago de Chile.</p>
+      </div>
+      <div class="footer-col"><h4>Servicios</h4><ul><li><a href="/gasfiter/">Gasfiter</a></li><li><a href="/electricista/">Electricista</a></li><li><a href="/cerrajero/">Cerrajero</a></li></ul></div>
+      <div class="footer-col"><h4>Servicios</h4><ul>
+        <li><a href="/gasfiter/">Gasfiter Santiago</a></li>
+        <li><a href="/electricista/">Electricista Santiago</a></li>
+        <li><a href="/cerrajero/">Cerrajero Santiago</a></li>
+        <li><a href="/cerrajero/autos/">Cerrajero de autos</a></li>
+      </ul></div>
+      <div class="footer-col"><h4>Información</h4><ul>
+        <li><a href="/proveedores/">Para proveedores</a></li>
+        <li><a href="/blog/">Blog y guías</a></li>
+        <li><a href="/privacidad/">Privacidad</a></li>
+        <li><a href="/terminos/">Términos</a></li>
+      </ul></div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Maestros del Hogar — Santiago, Chile</span>
+      <span>Gasfiter · Electricista · Cerrajero</span>
+    </div>
+  </div>
+</footer>
+<script src="/js/main.js?v=2"></script>
+<script>
+(function(){
+  var t=new URLSearchParams(location.search).get('t')||'';
+  var $=function(i){return document.getElementById(i)};
+  function show(id){['state-loading','state-invalid','state-closed','state-done','review-form'].forEach(function(x){$(x).hidden=(x!==id)})}
+  if(!/^[a-f0-9]{32}$/.test(t)){show('state-invalid');return}
+  var rating=0;
+  fetch('/.netlify/functions/get-review?t='+encodeURIComponent(t)).then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})}).then(function(x){
+    if(!x.ok){show('state-invalid');return}
+    if(!x.j.open){show('state-closed');return}
+    $('prov-name').textContent=x.j.provider_name||'el técnico';
+    $('svc-line').textContent=[x.j.service,x.j.commune].filter(Boolean).join(' · ');
+    show('review-form');
+  }).catch(function(){show('state-invalid')});
+  document.querySelectorAll('input[name=job_done]').forEach(function(r){r.addEventListener('change',function(){$('rate-block').hidden=(r.value!=='si')})});
+  function paint(){document.querySelectorAll('#stars button').forEach(function(b){b.style.color=(+b.dataset.v<=rating)?'#F59E0B':'#D1D5DB'})}
+  document.querySelectorAll('#stars button').forEach(function(b){b.addEventListener('click',function(){rating=+b.dataset.v;paint()})});
+  $('review-form').addEventListener('submit',function(e){
+    e.preventDefault();
+    var err=$('form-error');err.hidden=true;
+    var sel=document.querySelector('input[name=job_done]:checked');
+    if(!sel){err.textContent='Elige si el trabajo se realizó.';err.hidden=false;return}
+    if(sel.value==='si'&&!rating){err.textContent='Elige una puntuación de 1 a 5 estrellas.';err.hidden=false;return}
+    var btn=$('submit-btn');btn.disabled=true;
+    fetch('/.netlify/functions/submit-review',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:t,job_done:sel.value,rating:rating||undefined,comment:$('comment').value,website:$('website').value})})
+    .then(function(r){return r.json().then(function(j){return{ok:r.ok,s:r.status,j:j}})}).then(function(x){
+      if(x.ok){$('done-msg').textContent=(sel.value==='si')?'Recibimos tu opinión. La revisaremos y, si cumple las reglas, aparecerá en el perfil del técnico.':'Gracias por avisarnos. Tomamos nota.';show('state-done');return}
+      if(x.s===409){show('state-closed');return}
+      err.textContent='No pudimos enviar tu respuesta. Intenta de nuevo en unos minutos.';err.hidden=false;btn.disabled=false;
+    }).catch(function(){err.textContent='Sin conexión. Intenta de nuevo.';err.hidden=false;btn.disabled=false});
+  });
+})();
+</script>
+</body></html>

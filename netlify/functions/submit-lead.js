@@ -20,6 +20,7 @@
  */
 
 const https = require('https');
+const crypto = require('crypto');
 
 // ─── CONFIG ──────────────────────────────────────────────────
 const {
@@ -295,7 +296,7 @@ function tplProvider(provider, lead) {
 </body></html>`;
 }
 
-function tplUser(nombre, service, commune) {
+function tplUser(nombre, service, commune, assigned = true) {
   const emoji = SERVICE_EMOJI[service] || '✅';
   const svcName = SERVICE_NAMES[service] || service;
   const communeName = COMMUNE_NAMES[commune] || commune;
@@ -309,15 +310,17 @@ function tplUser(nombre, service, commune) {
     <h1 style="color:#fff;font-size:19px;margin:0;font-weight:700">${emoji} ${svcName} en ${communeName}</h1>
   </div>
   <div style="padding:28px 32px">
-    <p style="color:#374151;font-size:15px;margin:0 0 18px">Hola <strong>${nombre}</strong>, recibimos tu solicitud y la estamos enviando a un técnico de tu zona.</p>
-    <div style="background:#F0FDF4;border-radius:8px;padding:16px;border-left:4px solid #22C55E;margin-bottom:22px">
-      <p style="margin:0;font-size:14px;color:#166534;line-height:1.6">✓ Tu solicitud fue enviada a un ${svcName.toLowerCase()} de ${communeName}. Te contactarán para confirmar la visita y darte el presupuesto.</p>
-    </div>
+    <p style="color:#374151;font-size:15px;margin:0 0 18px">Hola <strong>${nombre}</strong>, ${assigned ? 'recibimos tu solicitud y la enviamos a un técnico de tu zona.' : 'recibimos tu solicitud.'}</p>
+    ${assigned ? `<div style="background:#F0FDF4;border-radius:8px;padding:16px;border-left:4px solid #22C55E;margin-bottom:22px">
+      <p style="margin:0;font-size:14px;color:#166534;line-height:1.6">✓ Tu solicitud fue enviada a un ${svcName.toLowerCase()} de ${communeName}. Te contactará para coordinar la visita y darte el presupuesto.</p>
+    </div>` : `<div style="background:#FFFBEB;border-radius:8px;padding:16px;border-left:4px solid #F59E0B;margin-bottom:22px">
+      <p style="margin:0;font-size:14px;color:#92400E;line-height:1.6">Aún no tenemos un ${svcName.toLowerCase()} asignado en ${communeName}. Estamos buscando uno y te avisaremos si lo encontramos. Mientras tanto, te recomendamos pedir presupuesto también por tu cuenta.</p>
+    </div>`}
     <p style="font-size:14px;font-weight:600;color:#374151;margin-bottom:10px">Mientras esperas:</p>
     <ul style="font-size:14px;color:#6B7280;padding-left:20px;margin:0 0 22px;line-height:1.9">
-      <li>El técnico te llama directamente — no necesitas hacer nada más</li>
+      ${assigned ? '<li>El técnico te llama directamente — no necesitas hacer nada más</li>' : ''}
       <li>Pide el presupuesto total antes de que empiece el trabajo</li>
-      <li>Si no te contactan en 3 horas, puedes volver a solicitar</li>
+      ${assigned ? '<li>Si no te contactan, puedes volver a solicitar</li>' : ''}
     </ul>
     <p style="font-size:12px;color:#9CA3AF;margin:0;line-height:1.6"><a href="https://www.maestrosdelhogar.cl" style="color:#0D1B3E;font-weight:600">Maestros del Hogar</a> — Directorio de técnicos a domicilio en Santiago de Chile</p>
   </div>
@@ -416,11 +419,35 @@ exports.handler = async (event) => {
     console.log(`[submit-lead] Provider: ${provider ? provider.fields.name : 'ninguno'}`);
 
     // Registrar lead en Airtable
+    let leadId = '';
     try {
-      await logLead(raw, service, commune, provider);
+      const logged = await logLead(raw, service, commune, provider);
+      leadId = logged && logged.records && logged.records[0] ? logged.records[0].id : '';
     } catch (err) {
       console.error('[submit-lead] Error al registrar lead en Airtable:', err.message);
       // No bloquea el flujo — el email es más importante
+    }
+
+    // Fila de reseña pendiente: permite pedir la opinión del cliente unos días
+    // después (send-review-requests.js). Solo se publica si el cliente confirma
+    // que el trabajo se hizo y tras moderación manual.
+    if (provider) {
+      try {
+        await airtableCreate('reviews', {
+          token:         crypto.randomBytes(16).toString('hex'),
+          lead_id:       leadId,
+          provider_id:   provider.id,
+          provider_name: provider.fields.name || '',
+          service:       SERVICE_NAMES[service] || service,
+          commune:       COMMUNE_NAMES[commune] || commune,
+          user_name:     raw.nombre || '',
+          ...(raw.email ? { user_email: raw.email } : {}),
+          ...(raw.telefono ? { user_phone: raw.telefono } : {}),
+          status:        'pendiente',
+        });
+      } catch (err) {
+        console.error('[submit-lead] No se pudo crear la fila de reseña:', err.message);
+      }
     }
 
     if (provider) {
@@ -452,7 +479,7 @@ exports.handler = async (event) => {
       await sendEmail(
         raw.email,
         `✅ Solicitud recibida — ${SERVICE_NAMES[service] || service} en ${COMMUNE_NAMES[commune] || commune}`,
-        tplUser(raw.nombre || '', service, commune)
+        tplUser(raw.nombre || '', service, commune, !!provider)
       );
     }
 
@@ -474,3 +501,4 @@ exports.handler = async (event) => {
 // Expuesto solo para pruebas locales (Netlify usa únicamente exports.handler)
 exports._pickProvider = pickProvider;
 exports._findProvider = findProvider;
+exports._tplUser = tplUser;

@@ -35,3 +35,4 @@ Allow: /
 Disallow: /admin/
 
 Sitemap: https://maestrosdelhogar.cl/sitemap.xml
+Sitemap: https://maestrosdelhogar.cl/sitemap-maestros.xml
