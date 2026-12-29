@@ -58,3 +58,25 @@
   from = "/blog/que-es-termomagnético/"
   to = "/blog/que-es-termomagnetico/"
   status = 301
+
+
+# ─── Reseñas y perfiles públicos de maestros ─────────────────
+# Perfil público: /maestro/<slug>/  → función que lee Airtable (solo reseñas aprobadas)
+[[redirects]]
+  from = "/maestro/:slug"
+  to = "/.netlify/functions/maestro?slug=:slug"
+  status = 200
+
+[[redirects]]
+  from = "/maestro/:slug/"
+  to = "/.netlify/functions/maestro?slug=:slug"
+  status = 200
+
+[[redirects]]
+  from = "/sitemap-maestros.xml"
+  to = "/.netlify/functions/sitemap-maestros"
+  status = 200
+
+# Envío diario (12:00 UTC) de solicitudes de reseña a clientes con email
+[functions."send-review-requests"]
+  schedule = "0 12 * * *"
